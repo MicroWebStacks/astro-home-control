@@ -17,8 +17,7 @@ function setup_sse(){
     }
     evtSource.onerror = (err) => {
           console.error("EventSource failed:", err);
-          evtSource.close();
-    };	
+    };
 }
 setup_sse()
 

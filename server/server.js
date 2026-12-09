@@ -15,4 +15,4 @@ app.use((req, res, next) => {
 
 logger.info(`server> listening on http://${process.env.SERVER_HOST}:${process.env.SERVER_PORT}`)
 
-app.listen(process.env.SERVER_PORT);
+app.listen(process.env.SERVER_PORT, process.env.HOME_CONTROL_BIND_HOST);

@@ -1,11 +1,15 @@
 import { logger } from '@/libs/logger.js'
 import {get_devices} from '@/libs/heat_state'
 import {publish} from '@/libs/mqtt'
+import {sharedControls} from '@/libs/shared_controls.js'
 
 export async function PUT({params,request}){
   logger.verbose("api/heat> put()")
   const content = await request.json()
   const name = content.device
+  if (sharedControls() && name === "livingroom") {
+    return Response.json({error: "Use /api/home/v1/commands"}, {status: 410})
+  }
   const devices = get_devices()
   const devices_list = Object.keys(devices)
 

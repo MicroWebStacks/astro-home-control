@@ -1,6 +1,8 @@
 ---
 import Layout from "@/layout/Layout.astro";
 import SwitchCard from "@/components/switch_card.astro";
+import SharedControl from "@/components/shared_control.astro";
+import {sharedControls} from "@/libs/shared_controls.js";
 
 console.log("power/index> power")
 ---
@@ -13,7 +15,7 @@ console.log("power/index> power")
 			<SwitchCard name="lifx" />
 		</li>
 		<li>
-			<SwitchCard name="poster" />
+			{sharedControls() ? <SharedControl kind="light"/> : <SwitchCard name="poster"/>}
 		</li>
 		<li>
 			<SwitchCard name="pc" />

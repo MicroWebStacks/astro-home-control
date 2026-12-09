@@ -18,7 +18,6 @@ export async function GET({request}){
                         logger.warn("power_events> no sse_controller")
                     }
                 }
-                SSE_Emitter.removeAllListeners('power')
                 SSE_Emitter.on('power',power_events_listener)
             },
             cancel(){

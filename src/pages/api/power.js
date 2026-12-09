@@ -1,4 +1,5 @@
 import {delay} from '@/libs/utils'
+import {sharedControls} from '@/libs/shared_controls.js'
 import {logger} from '@/libs/logger.js'
 import  {get_devices} from '@/libs/power_state'
 import {publish} from '@/libs/mqtt'
@@ -7,6 +8,9 @@ export async function PUT({request}){
   logger.info(`api/power> put()`)
   const content = await request.json()
   const device = content.name
+  if (sharedControls() && device === "poster") {
+    return Response.json({error: "Use /api/home/v1/commands"}, {status: 410})
+  }
   const devices = get_devices()
   const devices_list = Object.keys(devices)
     if(!devices_list.includes(device)){

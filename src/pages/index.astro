@@ -1,6 +1,8 @@
 ---
 import Layout from "@/layout/Layout.astro";
 import HeatSlider from "@/components/heat_slider.astro";
+import SharedControl from "@/components/shared_control.astro";
+import {sharedControls} from "@/libs/shared_controls.js";
 
 console.log("index> heat")
 
@@ -8,7 +10,7 @@ console.log("index> heat")
 <Layout title="Heat" >
 	<ul id="heat_page_ul" >
 		<li>
-			<HeatSlider name="livingroom"/>
+			{sharedControls() ? <SharedControl kind="heating"/> : <HeatSlider name="livingroom"/>}
 		</li>
 		<li>
 			<HeatSlider name="bedroom"/>
@@ -51,7 +53,7 @@ console.log("index> heat")
 			if(["livingroom","bedroom","kitchen","office"].includes(name)){
 				const panel = document.querySelector(`.panel[data-name="${name}"]`)
 				//console.log(`panel ${name} update`)
-				event(panel,"update",data[name])
+				if (panel) event(panel,"update",data[name])
 			}
 		})
 	}
@@ -63,7 +65,6 @@ console.log("index> heat")
 		}
 		evtSource.onerror = (err) => {
 			  console.error("EventSource failed:", err);
-			  evtSource.close();
 		};	
 	}
 	setup_sse()

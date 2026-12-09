@@ -1,5 +1,6 @@
 import {hostname} from 'os'
 import fs from 'fs'
+import {sharedControls, sharedTopics} from './shared_controls.js'
 import mqtt  from 'mqtt'
 import {logger} from './logger.js'
 import events from 'events'
@@ -28,7 +29,7 @@ let client = null;
 
 function onConnect(connack) {
   config.mqtt.subscriptions.forEach((topic)=>{
-    client.subscribe(topic,subscribe_options)
+    if (!sharedControls() || !sharedTopics.has(topic)) client.subscribe(topic,subscribe_options)
   })
   logger.info("mqtt> onConnect()");
   //console.log(connack)

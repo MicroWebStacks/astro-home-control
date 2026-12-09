@@ -1,0 +1,117 @@
+---
+interface Props {
+    kind: "light" | "heating";
+}
+
+const { kind } = Astro.props;
+const light = kind === "light";
+---
+
+<section class="shared-control" data-home-control={kind}>
+    <h2>{light ? "Poster Light" : "Living room heating"}</h2>
+    <p data-current>Waiting for Silent</p>
+    <form>
+        {!light && <label>Target °C <input name="setpoint" type="number" required disabled /></label>}
+        <button type="submit" disabled>{light ? "Set light" : "Set target"}</button>
+    </form>
+    <p data-outcome role="status" aria-live="polite"></p>
+</section>
+
+<style>
+    .shared-control {
+        padding: 1rem;
+        min-width: 10rem;
+    }
+
+    input {
+        width: 5rem;
+    }
+</style>
+
+<script>
+    const api = "/api/home/v1";
+    const format = (reading, render) => reading.value === null ? "Unknown" :
+        render(reading.value) + (reading.fresh ? "" : " (last known)");
+
+    for (const section of document.querySelectorAll<HTMLElement>("[data-home-control]")) {
+        const kind = section.dataset.homeControl;
+        const light = kind === "light";
+        const current = section.querySelector<HTMLElement>("[data-current]")!;
+        const outcome = section.querySelector<HTMLElement>("[data-outcome]")!;
+        const button = section.querySelector<HTMLButtonElement>("button")!;
+        const input = section.querySelector<HTMLInputElement>("input");
+        const events = new EventSource(api + "/events");
+        let entity;
+        let connected = false;
+        let submitting = false;
+        let tracking = "";
+        let notice = "";
+
+        function render() {
+            button.disabled = !connected || !entity?.writable || submitting;
+            if (input) input.disabled = button.disabled;
+            if (!connected) {
+                current.textContent = "Connecting to Silent";
+                return;
+            }
+            if (light) {
+                current.textContent = format(entity.on, value => value ? "On" : "Off");
+                button.textContent = entity.on.value === true ? "Turn off" : "Turn on";
+            } else if (input) {
+                const degrees = value => String(value) + " °C";
+                current.textContent = "Room: " + format(entity.temperatureC, degrees) +
+                    " · Target: " + format(entity.targetC, degrees);
+                input.min = String(entity.minC);
+                input.max = String(entity.maxC);
+                input.step = String(entity.stepC);
+                if (!input.value && entity.targetC.value !== null) input.value = entity.targetC.value;
+            }
+            const command = entity.command;
+            if (tracking && tracking === command?.requestId) {
+                const labels = {
+                    pending: "Waiting for device confirmation",
+                    confirmed: "Confirmed",
+                    timed_out: "Device confirmation timed out",
+                    unresolved: "Command outcome is unresolved",
+                };
+                notice = labels[command.status] ?? "";
+            }
+            outcome.textContent = notice;
+        }
+
+        events.onmessage = event => {
+            entity = JSON.parse(event.data)[kind];
+            connected = true;
+            render();
+        };
+        events.onerror = () => {
+            connected = false;
+            render();
+        };
+        section.querySelector("form")!.addEventListener("submit", async event => {
+            event.preventDefault();
+            if (button.disabled) return;
+            const value = input ? input.valueAsNumber : !entity.on.value;
+            tracking = crypto.randomUUID();
+            submitting = true;
+            notice = "Sending request";
+            render();
+            try {
+                const response = await fetch(api + "/commands", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({requestId: tracking, entityId: entity.id, value}),
+                });
+                if (!response.ok) {
+                    const result = await response.json();
+                    notice = result.error ?? "Command was rejected";
+                }
+            } catch {
+                notice = "Request status unknown. Waiting for Silent.";
+            } finally {
+                submitting = false;
+                render();
+            }
+        });
+    }
+</script>
