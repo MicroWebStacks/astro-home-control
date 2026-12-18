@@ -24,7 +24,7 @@ export async function PUT({params,request}){
   }
 
   let topic = devices[name].heater.topic+"/set"
-  let payload = JSON.stringify({current_heating_setpoint:parseInt(content.setpoint,10)})
+  let payload = JSON.stringify({[devices[name].heater.setpoint ?? "current_heating_setpoint"]:parseInt(content.setpoint,10)})
   publish(topic,payload)
   console.log(`heat.js> to set ${name} to ${content.setpoint}`)
   return new Response(JSON.stringify(devices[name]), {

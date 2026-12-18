@@ -2,7 +2,8 @@
     "livingroom":{
         "name":"Livingroom",
         "heater":{
-            "topic":"lzig/living heat",
+            "topic":"lzig/living trv",
+            "setpoint":"occupied_heating_setpoint",
             "last_seen_mn":"Not seen",
             "data":{}
         },

@@ -24,6 +24,10 @@ function set_device(name,subdevice,data){
       devices[name].ambient.humidity = data.humidity
     }
   }else{
+    const setpoint = devices[name][subdevice].setpoint
+    if(setpoint && setpoint in data){//the Shelly valve has its target under another name
+      data.current_heating_setpoint = data[setpoint]
+    }
     devices[name][subdevice].data = data
   }
   if(devices[name].heater.data.last_seen){
