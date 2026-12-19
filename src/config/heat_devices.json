@@ -53,7 +53,7 @@
             "data":{}
         },
         "ambient":{
-            "topic":"thread_tags/thingy02/env"
+            "topic":"lzig/bathroom weather"
         },
         "metal":{
             "topic":"lzig/bathroom heater weather",
